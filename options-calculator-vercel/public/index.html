@@ -647,6 +647,23 @@
               <div id="eqStockTP50" class="text-xs sm:text-sm font-bold text-emerald-400 tabular-nums mt-0.5">$0.00</div>
             </div>
           </div>
+
+          <!-- Dedicated Time-Stop Exit Date Row -->
+          <div id="timeStopExitBox" class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-obsidian/80 px-3 py-2.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                Must Exit By (<span id="timeStopRuleDays">DTE &lt; 270d</span> Rule)
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-baseline gap-2">
+                <span id="mustExitDateDisplay" class="text-sm font-extrabold text-white tabular-nums">--</span>
+                <span id="mustExitCountdown" class="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 tabular-nums">-- days left</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Contract Expiry</div>
+              <div id="contractExpiryDateDisplay" class="text-xs font-semibold text-slate-200 tabular-nums mt-0.5">--</div>
+            </div>
+          </div>
         </div>
 
         <!-- ACTION PLAYBOOK (Worth-It Verdict) -->
@@ -978,6 +995,11 @@
         kpiTotalWin: document.getElementById('kpiTotalWin'),
         kpiTotalWinSub: document.getElementById('kpiTotalWinSub'),
         timeStopLabel: document.getElementById('timeStopLabel'),
+        timeStopExitBox: document.getElementById('timeStopExitBox'),
+        timeStopRuleDays: document.getElementById('timeStopRuleDays'),
+        mustExitDateDisplay: document.getElementById('mustExitDateDisplay'),
+        mustExitCountdown: document.getElementById('mustExitCountdown'),
+        contractExpiryDateDisplay: document.getElementById('contractExpiryDateDisplay'),
         eqBreakeven: document.getElementById('eqBreakeven'),
         eqStockSL40: document.getElementById('eqStockSL40'),
         eqStockTP50: document.getElementById('eqStockTP50'),
@@ -1394,7 +1416,33 @@
         els.eqBreakeven.textContent = fmtUSD(breakevenExp);
         els.eqStockSL40.textContent = fmtUSD(eqStockSL40);
         els.eqStockTP50.textContent = fmtUSD(eqStockTP50);
-        els.timeStopLabel.textContent = isCall ? 'Time Stop: DTE < 270d' : 'Time Stop: DTE < 60d';
+        const timeStopThreshold = isCall ? 270 : 60;
+        els.timeStopLabel.textContent = `Time Stop: DTE < ${timeStopThreshold}d`;
+        els.timeStopRuleDays.textContent = `DTE < ${timeStopThreshold}d`;
+
+        const todayMid = new Date();
+        todayMid.setHours(0, 0, 0, 0);
+        const expiryDateObj = new Date(todayMid.getTime() + dte * 86400000);
+        const mustExitDateObj = new Date(expiryDateObj.getTime() - timeStopThreshold * 86400000);
+        const daysUntilMustExit = dte - timeStopThreshold;
+        const fmtShortDate = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+        els.contractExpiryDateDisplay.textContent = fmtShortDate(expiryDateObj);
+        els.mustExitDateDisplay.textContent = fmtShortDate(mustExitDateObj);
+
+        if (daysUntilMustExit <= 0) {
+          els.mustExitCountdown.textContent = `EXIT NOW (${Math.abs(daysUntilMustExit)}d past)`;
+          els.mustExitCountdown.className = 'rounded-md bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 tabular-nums';
+          els.timeStopExitBox.className = 'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/45 bg-rose-500/10 px-3 py-2.5';
+        } else if (daysUntilMustExit <= 14) {
+          els.mustExitCountdown.textContent = `${daysUntilMustExit} days left`;
+          els.mustExitCountdown.className = 'rounded-md bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-200 tabular-nums';
+          els.timeStopExitBox.className = 'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5';
+        } else {
+          els.mustExitCountdown.textContent = `${daysUntilMustExit} days left`;
+          els.mustExitCountdown.className = 'rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 tabular-nums';
+          els.timeStopExitBox.className = 'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-obsidian/80 px-3 py-2.5';
+        }
 
         // Active Take Profit Option & Stock Price
         let tpOptPrice, tpStockPrice, tpLabelSource;
@@ -1517,13 +1565,13 @@
         if (isCall) {
           checks.push({
             label: 'Contract Expiry > 400 DTE (Exit < 270d)',
-            detail: `Current: ${dte} days`,
+            detail: `${dte}d • Exit by ${fmtShortDate(mustExitDateObj)}`,
             pass: dte > 400
           });
         } else {
           checks.push({
             label: 'Contract Expiry 90–200 DTE (Exit < 60d)',
-            detail: `Current: ${dte} days`,
+            detail: `${dte}d • Exit by ${fmtShortDate(mustExitDateObj)}`,
             pass: dte >= 90 && dte <= 200
           });
         }
