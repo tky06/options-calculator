@@ -1,9 +1,0 @@
-{
-  "name": "buy-call-put-options-calculator",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Buy Call & Buy Put Options Calculator with Vercel serverless live option stats lookup",
-  "engines": {
-    "node": ">=18.0.0"
-  }
-}
