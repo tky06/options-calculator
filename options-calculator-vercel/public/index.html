@@ -134,7 +134,27 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <!-- Corner Widget: Live Stock Price vs. Strike Equivalence Check -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="liveCornerBox" class="flex items-center gap-2.5 rounded-xl border border-slate-700/90 bg-tile/95 px-3 py-1.5 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <span id="cornerLiveDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+            <span id="cornerTicker" class="text-xs font-extrabold tracking-wide text-white">NVDA</span>
+            <span id="cornerStockPrice" class="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums">$138.50</span>
+          </div>
+          <span class="h-4 w-px bg-slate-700/80"></span>
+          <div class="flex items-center gap-1.5 text-[11px] tabular-nums">
+            <span class="text-slate-400">Strike</span>
+            <span id="cornerStrikePrice" class="font-bold text-slate-100">$125</span>
+            <span id="cornerStrikeMatch" class="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 whitespace-nowrap">
+              ATM −3 ✓
+            </span>
+          </div>
+          <button id="btnCornerRefresh" type="button" title="Refresh live price" class="ml-0.5 rounded-md border border-slate-700 bg-obsidian/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-amber-400/60 hover:text-amber-200 transition">
+            ↻
+          </button>
+        </div>
+
         <button id="btnToggleSaved" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-tile px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition">
           <span>Saved Setups</span>
           <span id="savedCountBadge" class="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">0</span>
@@ -187,6 +207,67 @@
               <button type="button" data-quick-symbol="SPY270618P00595000" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 font-mono text-[11px] text-slate-200 hover:border-amber-400/60 transition">SPY270618P00595000</button>
             </div>
           </div>
+          <!-- Mode Toggles: Quick-Paste & API Key -->
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/70">
+            <button id="btnToggleQuickPaste" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-obsidian/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition">
+              <span>Quick-Paste Moomoo / Yahoo Quote</span>
+            </button>
+            <button id="btnToggleApiConfig" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-obsidian/70 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:border-sky-400/60 hover:text-white transition">
+              <span>Live API Key</span>
+              <span id="apiKeyStatusDot" class="h-1.5 w-1.5 rounded-full bg-slate-500"></span>
+            </button>
+          </div>
+
+          <!-- Collapsible Quick-Paste Quote Panel -->
+          <div id="quickPastePanel" class="hidden rounded-xl border border-slate-700/80 bg-obsidian/80 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Paste Moomoo or Yahoo Finance Quote</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnSampleMoomoo" type="button" class="rounded-md border border-slate-700 bg-tile px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-white transition">Sample Moomoo</button>
+                <button id="btnSampleYahoo" type="button" class="rounded-md border border-slate-700 bg-tile px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-white transition">Sample Yahoo Row</button>
+              </div>
+            </div>
+            <textarea id="quickPasteInput" rows="3" placeholder="Paste quote text from Moomoo (e.g. NVDA 270319 120.00P, Underlying 138.50, Bid 14.10 / Ask 14.40, IV 48.5%, OI 1,450) or a Yahoo Finance option chain row..."
+              class="dark-input w-full rounded-xl px-3 py-2 text-xs font-mono leading-relaxed"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] text-slate-400">Extracts Symbol, Stock Price, Bid/Ask/Mid, IV %, DTE &amp; Open Interest automatically.</span>
+              <button id="btnParseQuotePaste" type="button" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-1.5 text-xs font-bold text-obsidian transition whitespace-nowrap">
+                Parse &amp; Fill
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Live API Key Settings Panel -->
+          <div id="apiConfigPanel" class="hidden rounded-xl border border-slate-700/80 bg-obsidian/80 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Live Data Provider &amp; API Key</span>
+              <span class="text-[10px] text-slate-400">Stored locally in your browser only</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+              <div class="sm:col-span-5">
+                <label for="apiProviderSelect" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Provider</label>
+                <select id="apiProviderSelect" class="dark-input w-full rounded-lg px-2.5 py-2 text-xs font-medium">
+                  <option value="auto">Vercel Backend (/api/option-stats)</option>
+                  <option value="tradier_sandbox">Tradier Sandbox (Free Key)</option>
+                  <option value="tradier_live">Tradier Live</option>
+                  <option value="polygon">Polygon.io / Massive</option>
+                </select>
+              </div>
+              <div class="sm:col-span-7">
+                <label for="apiKeyInput" class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">API Key / Access Token</label>
+                <input id="apiKeyInput" type="password" placeholder="Paste Tradier or Polygon API key (not needed for Vercel)"
+                  class="dark-input w-full rounded-lg px-2.5 py-2 text-xs font-mono" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] text-slate-400">Once saved, clicking <strong>Fetch Live Stats</strong> queries your chosen provider.</span>
+              <div class="flex items-center gap-2">
+                <button id="btnClearApiKey" type="button" class="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-rose-300 transition">Clear</button>
+                <button id="btnSaveApiConfig" type="button" class="rounded-lg bg-sky-400 hover:bg-sky-300 px-3 py-1 text-[11px] font-bold text-obsidian transition">Save Key</button>
+              </div>
+            </div>
+          </div>
+
           <div id="lookupFeedback" class="hidden rounded-lg border border-slate-800 bg-obsidian/70 px-3 py-2 text-[11px] text-slate-300 leading-relaxed"></div>
         </div>
 
@@ -717,6 +798,9 @@
 
       const RISK_FREE_RATE = 0.0425;
       const STORAGE_KEY = 'options_buy_call_put_saved_v1';
+      const API_CONFIG_KEY = 'options_buy_call_put_api_cfg_v1';
+      let apiConfig = { provider: 'auto', apiKey: '' };
+      let isLivePriceVerified = false;
 
       // Built-in sample presets for instant exploration
       const SAMPLE_PRESETS = {
@@ -821,6 +905,25 @@
         btnFetchSymbol: document.getElementById('btnFetchSymbol'),
         apiStatusPill: document.getElementById('apiStatusPill'),
         lookupFeedback: document.getElementById('lookupFeedback'),
+        btnToggleQuickPaste: document.getElementById('btnToggleQuickPaste'),
+        quickPastePanel: document.getElementById('quickPastePanel'),
+        quickPasteInput: document.getElementById('quickPasteInput'),
+        btnSampleMoomoo: document.getElementById('btnSampleMoomoo'),
+        btnSampleYahoo: document.getElementById('btnSampleYahoo'),
+        btnParseQuotePaste: document.getElementById('btnParseQuotePaste'),
+        btnToggleApiConfig: document.getElementById('btnToggleApiConfig'),
+        apiConfigPanel: document.getElementById('apiConfigPanel'),
+        apiProviderSelect: document.getElementById('apiProviderSelect'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
+        btnSaveApiConfig: document.getElementById('btnSaveApiConfig'),
+        btnClearApiKey: document.getElementById('btnClearApiKey'),
+        cornerLiveDot: document.getElementById('cornerLiveDot'),
+        cornerTicker: document.getElementById('cornerTicker'),
+        cornerStockPrice: document.getElementById('cornerStockPrice'),
+        cornerStrikePrice: document.getElementById('cornerStrikePrice'),
+        cornerStrikeMatch: document.getElementById('cornerStrikeMatch'),
+        btnCornerRefresh: document.getElementById('btnCornerRefresh'),
         presetSelect: document.getElementById('presetSelect'),
         tickerInput: document.getElementById('tickerInput'),
         btnModeCall: document.getElementById('btnModeCall'),
@@ -1222,6 +1325,31 @@
 
         els.atmStrikeDisplay.textContent = fmtUSD(atmStrike);
         els.recStrikeDisplay.textContent = fmtUSD(recStrike);
+
+        // Update Live Stock vs. Strike Corner Widget
+        const liveAtmStrike = Math.max(step, Math.round(stockNow / step) * step);
+        const liveStrikeSteps = Math.round((activeStrike - liveAtmStrike) / step);
+        const targetRuleSteps = isCall ? -3 : -1;
+        const strikeAligned = isCall ? (liveStrikeSteps === -3) : (Math.abs(liveStrikeSteps) === 1);
+        const pctFromSpot = stockNow > 0 ? ((activeStrike - stockNow) / stockNow) * 100 : 0;
+
+        els.cornerTicker.textContent = (state.ticker || 'TICKER').toUpperCase();
+        els.cornerStockPrice.textContent = fmtUSD(stockNow);
+        els.cornerStrikePrice.textContent = fmtUSD(activeStrike, activeStrike % 1 === 0 ? 0 : 2);
+        els.cornerLiveDot.className = 'h-2 w-2 rounded-full ' + (isLivePriceVerified ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400');
+
+        const stepLabel = liveStrikeSteps === 0 ? 'ATM' : `ATM ${liveStrikeSteps > 0 ? '+' : '−'}${Math.abs(liveStrikeSteps)}`;
+        els.cornerStrikeMatch.textContent = strikeAligned
+          ? `${stepLabel} ✓`
+          : `${stepLabel} (${pctFromSpot >= 0 ? '+' : ''}${pctFromSpot.toFixed(1)}%)`;
+        els.cornerStrikeMatch.title = strikeAligned
+          ? `Strike ${fmtUSD(activeStrike)} matches the ${isCall ? 'Buy Call (ATM − 3)' : 'Buy Put (ATM − 1)'} rule for live stock price ${fmtUSD(stockNow)}.`
+          : `Live stock ${fmtUSD(stockNow)} suggests ATM ${targetRuleSteps} = ${fmtUSD(Math.max(step, liveAtmStrike + targetRuleSteps * step))}.`;
+        els.cornerStrikeMatch.className = 'rounded-md px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap border ' + (
+          strikeAligned
+            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+            : 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+        );
 
         // Moneyness badge
         let moneyness = 'ATM';
@@ -1715,7 +1843,7 @@
           } else {
             state[field] = el.value;
           }
-          if (field === 'stockPrice') populateTriggerSelects();
+          if (field === 'stockPrice') { isLivePriceVerified = false; populateTriggerSelects(); }
           calculateAndRender();
         });
       }
@@ -2021,6 +2149,205 @@
         els.presetSelect.value = 'custom';
       }
 
+      function loadApiConfig() {
+        try {
+          const raw = localStorage.getItem(API_CONFIG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              apiConfig.provider = parsed.provider || 'auto';
+              apiConfig.apiKey = parsed.apiKey || '';
+            }
+          }
+        } catch (e) {
+          apiConfig = { provider: 'auto', apiKey: '' };
+        }
+        els.apiProviderSelect.value = apiConfig.provider;
+        els.apiKeyInput.value = apiConfig.apiKey;
+        updateApiKeyIndicator();
+      }
+
+      function saveApiConfig() {
+        apiConfig.provider = els.apiProviderSelect.value || 'auto';
+        apiConfig.apiKey = (els.apiKeyInput.value || '').trim();
+        try {
+          localStorage.setItem(API_CONFIG_KEY, JSON.stringify(apiConfig));
+        } catch (e) {
+          // Ignore storage restriction
+        }
+        updateApiKeyIndicator();
+      }
+
+      function updateApiKeyIndicator() {
+        const hasKey = Boolean(apiConfig.apiKey && apiConfig.provider !== 'auto');
+        els.apiKeyStatusDot.className = 'h-1.5 w-1.5 rounded-full ' + (hasKey ? 'bg-emerald-400' : 'bg-slate-500');
+        if (hasKey) {
+          const label = apiConfig.provider === 'polygon' ? 'Polygon API Key Ready' : 'Tradier API Key Ready';
+          els.apiStatusPill.textContent = label;
+        } else {
+          els.apiStatusPill.textContent = 'Ready • Parser / Quote Paste / Vercel API';
+        }
+      }
+
+      function parseNumericToken(str) {
+        if (!str) return null;
+        const clean = String(str).replace(/[,$\s]/g, '').toUpperCase();
+        const mult = clean.endsWith('K') ? 1000 : clean.endsWith('M') ? 1000000 : 1;
+        const num = parseFloat(clean.replace(/[KM]$/, ''));
+        return Number.isFinite(num) ? num * mult : null;
+      }
+
+      function parseBrokerQuoteText(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+        const extracted = {};
+
+        // 1. Try finding OCC symbol anywhere (e.g. NVDA270319P00120000)
+        const occMatch = text.toUpperCase().match(/\b([A-Z]{1,6}\d{6}[CP]\d{8})\b/);
+        if (occMatch) {
+          extracted.parsedSymbol = parseOptionSymbolClient(occMatch[1]);
+        } else {
+          // Try Moomoo spaced format anywhere (e.g. NVDA 270319 120.00P)
+          const mooMatch = text.toUpperCase().match(/\b([A-Z]{1,6}\s+(?:\d{6}|\d{4}-\d{2}-\d{2})\s+\d+(?:\.\d+)?\s*[CP])\b/);
+          if (mooMatch) {
+            extracted.parsedSymbol = parseOptionSymbolClient(mooMatch[1]);
+          }
+        }
+
+        // 2. Check for tab/multi-space Yahoo Finance option chain row:
+        // ContractName | LastTradeDate | Strike | LastPrice | Bid | Ask | Change | %Change | Volume | OpenInterest | IV%
+        const yahooRowMatch = text.match(/([A-Z]{1,6}\d{6}[CP]\d{8})[\t ]+[^\t\n]*?[\t ]+(\d+(?:\.\d+)?)[\t ]+(\d+(?:\.\d+)?)[\t ]+(\d+(?:\.\d+)?|-)[\t ]+(\d+(?:\.\d+)?|-)[\t ]+[+-]?\d[^\t ]*[\t ]+[+-]?\d[^\t ]*%[\t ]+([\d,]+|-)[\t ]+([\d,]+|-)[\t ]+(\d+(?:\.\d+)?)%/i);
+        if (yahooRowMatch) {
+          const strikeVal = parseNumericToken(yahooRowMatch[2]);
+          const lastVal = parseNumericToken(yahooRowMatch[3]);
+          const bidVal = parseNumericToken(yahooRowMatch[4]);
+          const askVal = parseNumericToken(yahooRowMatch[5]);
+          const oiVal = parseNumericToken(yahooRowMatch[7]);
+          const ivVal = parseNumericToken(yahooRowMatch[8]);
+          if (strikeVal > 0) extracted.strike = strikeVal;
+          if (bidVal > 0 && askVal > 0) extracted.optionPrice = Number(((bidVal + askVal) / 2).toFixed(2));
+          else if (lastVal > 0) extracted.optionPrice = lastVal;
+          if (oiVal != null) extracted.oi = Math.round(oiVal);
+          if (ivVal > 0) extracted.iv = ivVal;
+        }
+
+        // 3. Labeled field extraction (Moomoo / Yahoo Finance / general copy-paste)
+        const spotMatch = text.match(/(?:underlying|stock\s*price|spot|ref\s*price|正股|标的)[:\s=]*\$?([\d,]+(?:\.\d+)?)/i);
+        if (spotMatch) extracted.stockPrice = parseNumericToken(spotMatch[1]);
+
+        const bidMatch = text.match(/\bbid[:\s=]*\$?([\d,]+(?:\.\d+)?)/i);
+        const askMatch = text.match(/\bask[:\s=]*\$?([\d,]+(?:\.\d+)?)/i);
+        const bidNum = bidMatch ? parseNumericToken(bidMatch[1]) : null;
+        const askNum = askMatch ? parseNumericToken(askMatch[1]) : null;
+        if (bidNum > 0 && askNum > 0) {
+          extracted.bid = bidNum;
+          extracted.ask = askNum;
+          if (!extracted.optionPrice) extracted.optionPrice = Number(((bidNum + askNum) / 2).toFixed(2));
+        }
+
+        if (!extracted.optionPrice) {
+          const optMatch = text.match(/(?:option\s*price|mark|mid|last\s*price|last|期权价|最新价)[:\s=]*\$?([\d,]+(?:\.\d+)?)/i);
+          if (optMatch) extracted.optionPrice = parseNumericToken(optMatch[1]);
+        }
+
+        if (!extracted.iv) {
+          const ivMatch = text.match(/(?:implied\s*volatility|\biv\b|隐含波动率)[:\s=]*([\d.]+)\s*%?/i);
+          if (ivMatch) extracted.iv = parseNumericToken(ivMatch[1]);
+        }
+
+        if (extracted.oi == null) {
+          const oiMatch = text.match(/(?:open\s*interest|open\s*int|\boi\b|unclosed|未平仓|未关合约)[:\s=]*([\d,.]+[KkMm]?)/i);
+          if (oiMatch) extracted.oi = Math.round(parseNumericToken(oiMatch[1]));
+        }
+
+        const dteMatch = text.match(/(?:\bdte\b|days\s*to\s*expiry|剩余天数)[:\s=]*(\d+)/i);
+        if (dteMatch) extracted.dte = parseInt(dteMatch[1], 10);
+
+        return extracted;
+      }
+
+      async function fetchFromTradier(parsed, isSandbox, token) {
+        const base = isSandbox ? 'https://sandbox.tradier.com/v1' : 'https://api.tradier.com/v1';
+        const symbols = parsed.isOptionContract ? `${parsed.occSymbol},${parsed.ticker}` : parsed.ticker;
+        const resp = await fetch(`${base}/markets/quotes?symbols=${encodeURIComponent(symbols)}&greeks=true`, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+        });
+        if (!resp.ok) throw new Error(`Tradier HTTP ${resp.status}`);
+        const data = await resp.json();
+        const rawQuotes = data?.quotes?.quote;
+        const list = Array.isArray(rawQuotes) ? rawQuotes : (rawQuotes ? [rawQuotes] : []);
+        const stockQ = list.find(q => q.symbol === parsed.ticker);
+        const optQ = parsed.isOptionContract ? list.find(q => q.symbol === parsed.occSymbol) : null;
+
+        let optionStats = null;
+        if (optQ) {
+          const bid = Number(optQ.bid || 0);
+          const ask = Number(optQ.ask || 0);
+          const last = Number(optQ.last || 0);
+          const mid = bid > 0 && ask > 0 ? Number(((bid + ask) / 2).toFixed(2)) : last;
+          const ivRaw = optQ.greeks?.mid_iv ?? optQ.greeks?.smv_vol ?? optQ.greeks?.ask_iv ?? null;
+          const ivPct = ivRaw != null ? Number((Number(ivRaw) * 100).toFixed(1)) : null;
+          optionStats = {
+            contractSymbol: optQ.symbol,
+            bid,
+            ask,
+            midPrice: mid,
+            iv: ivPct,
+            openInterest: Number(optQ.open_interest || 0)
+          };
+        }
+        return {
+          sourceLabel: isSandbox ? 'Tradier Sandbox' : 'Tradier Live',
+          stockPrice: stockQ ? Number(stockQ.last || stockQ.close || stockQ.prevclose || 0) : null,
+          optionStats
+        };
+      }
+
+      async function fetchFromPolygon(parsed, apiKey) {
+        let stockPrice = null;
+        let optionStats = null;
+
+        if (parsed.isOptionContract) {
+          const url = `https://api.polygon.io/v3/snapshot/options/${encodeURIComponent(parsed.ticker)}/O:${encodeURIComponent(parsed.occSymbol)}?apiKey=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`Polygon HTTP ${resp.status}`);
+          const data = await resp.json();
+          const r = data?.results;
+          if (r) {
+            stockPrice = Number(r.underlying_asset?.price || 0) || null;
+            const bid = Number(r.last_quote?.bid || 0);
+            const ask = Number(r.last_quote?.ask || 0);
+            const mid = Number(r.last_quote?.midpoint || (bid > 0 && ask > 0 ? (bid + ask) / 2 : r.day?.close || 0));
+            const ivPct = r.implied_volatility != null ? Number((Number(r.implied_volatility) * 100).toFixed(1)) : null;
+            optionStats = {
+              contractSymbol: parsed.occSymbol,
+              bid,
+              ask,
+              midPrice: Number(mid.toFixed(2)),
+              iv: ivPct,
+              openInterest: Number(r.open_interest || 0)
+            };
+          }
+        } else {
+          const url = `https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(parsed.ticker)}/prev?apiKey=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`Polygon HTTP ${resp.status}`);
+          const data = await resp.json();
+          stockPrice = Number(data?.results?.[0]?.c || 0) || null;
+        }
+        return { sourceLabel: 'Polygon.io', stockPrice, optionStats };
+      }
+
+      function rescaleLevelsIfFar(liveSpot) {
+        if (!liveSpot || liveSpot <= 0) return;
+        const minLvl = Math.min(...state.supports, ...state.resistances);
+        const maxLvl = Math.max(...state.supports, ...state.resistances);
+        if (liveSpot < minLvl * 0.6 || liveSpot > maxLvl * 1.4) {
+          state.supports = [Number((liveSpot * 0.95).toFixed(2)), Number((liveSpot * 0.90).toFixed(2)), Number((liveSpot * 0.84).toFixed(2))];
+          state.resistances = [Number((liveSpot * 1.06).toFixed(2)), Number((liveSpot * 1.13).toFixed(2)), Number((liveSpot * 1.20).toFixed(2))];
+        }
+      }
+
       async function runSymbolLookup() {
         const raw = (els.symbolLookupInput.value || '').trim();
         const parsed = parseOptionSymbolClient(raw);
@@ -2030,16 +2357,60 @@
           return;
         }
 
-        // Immediately apply parsed fields so UI responds right away
         applyParsedSymbolToState(parsed);
         syncInputsFromState();
         calculateAndRender();
 
+        // Route 1: Direct API Key Fetch (Tradier or Polygon)
+        if (apiConfig.provider !== 'auto' && apiConfig.apiKey) {
+          setLookupStatus('Fetching...', 'loading', `Fetching live quote for <strong>${raw.toUpperCase()}</strong> via ${apiConfig.provider}...`);
+          els.btnFetchSymbol.disabled = true;
+          try {
+            const res = apiConfig.provider === 'polygon'
+              ? await fetchFromPolygon(parsed, apiConfig.apiKey)
+              : await fetchFromTradier(parsed, apiConfig.provider === 'tradier_sandbox', apiConfig.apiKey);
+
+            if (res.stockPrice > 0) {
+              state.stockPrice = Number(res.stockPrice.toFixed(2));
+              isLivePriceVerified = true;
+              rescaleLevelsIfFar(state.stockPrice);
+            }
+            if (res.optionStats) {
+              if (res.optionStats.iv > 0) state.iv = res.optionStats.iv;
+              if (res.optionStats.openInterest >= 0) state.oi = res.optionStats.openInterest;
+              if (res.optionStats.midPrice > 0) state.manualOptEntry = res.optionStats.midPrice;
+            }
+            syncInputsFromState();
+            calculateAndRender();
+
+            if (res.optionStats) {
+              setLookupStatus(`Live (${res.sourceLabel})`, 'live',
+                `<strong>${res.optionStats.contractSymbol}</strong> &bull; Spot <strong>${fmtUSD(state.stockPrice)}</strong> &bull; Bid ${fmtUSD(res.optionStats.bid)} / Ask ${fmtUSD(res.optionStats.ask)} (Mid <strong>${fmtUSD(res.optionStats.midPrice)}</strong>) &bull; IV <strong>${state.iv}%</strong> &bull; OI <strong>${res.optionStats.openInterest.toLocaleString('en-US')}</strong>`
+              );
+              showToast(`Loaded live stats from ${res.sourceLabel}`);
+            } else {
+              setLookupStatus(`Spot Loaded (${res.sourceLabel})`, 'parsed',
+                `Loaded spot <strong>${fmtUSD(state.stockPrice)}</strong> for <strong>${parsed.ticker}</strong>. Exact option contract stats were not returned—using Black-Scholes model.`
+              );
+              showToast(`Loaded spot from ${res.sourceLabel}`);
+            }
+          } catch (err) {
+            setLookupStatus('API Error', 'error',
+              `Could not fetch from ${apiConfig.provider} (${err.message}). Parsed symbol fields are applied—check your API key or use <strong>Quick-Paste Moomoo / Yahoo Quote</strong>.`
+            );
+            showToast('Live API fetch failed — check key', true);
+          } finally {
+            els.btnFetchSymbol.disabled = false;
+          }
+          return;
+        }
+
+        // Route 2: Hosted Vercel Serverless API (/api/option-stats)
         const canCallBackend = window.location.protocol === 'https:' && window.location.hostname && !window.location.hostname.includes('srcdoc');
         if (!canCallBackend) {
           const summary = parsed.isOptionContract
-            ? `Parsed <strong>${parsed.occSymbol}</strong> &rarr; <strong>${parsed.ticker} ${parsed.mode === 'call' ? 'Buy Call' : 'Buy Put'}</strong>, Strike <strong>${fmtUSD(parsed.strike)}</strong>, Expiry <strong>${parsed.expiryDate}</strong> (<strong>${parsed.dte} DTE</strong>). Deploy the Vercel zip to auto-fetch live Stock Price, IV, Bid/Ask &amp; Open Interest.`
-            : `Loaded ticker <strong>${parsed.ticker}</strong>. Deploy the Vercel zip to auto-fetch live Stock Price &amp; option chain stats.`;
+            ? `Parsed <strong>${parsed.occSymbol}</strong> &rarr; <strong>${parsed.ticker} ${parsed.mode === 'call' ? 'Buy Call' : 'Buy Put'}</strong>, Strike <strong>${fmtUSD(parsed.strike)}</strong>, Expiry <strong>${parsed.expiryDate}</strong> (<strong>${parsed.dte} DTE</strong>). Use <strong>Quick-Paste Moomoo / Yahoo Quote</strong> or add a <strong>Live API Key</strong> to auto-fill Stock Price, IV &amp; OI.`
+            : `Loaded ticker <strong>${parsed.ticker}</strong>. Use <strong>Quick-Paste</strong> or add a <strong>Live API Key</strong> to populate Stock Price, IV &amp; OI.`;
           setLookupStatus('Parsed Locally', 'parsed', summary);
           showToast(`Parsed ${parsed.ticker} contract fields`);
           return;
@@ -2056,24 +2427,17 @@
 
           const ct = resp.headers.get('content-type') || '';
           if (!ct.includes('application/json')) {
-            throw new Error('Backend route /api/option-stats is not active in this preview');
+            throw new Error('Backend route /api/option-stats is not active here');
           }
           const data = await resp.json();
           if (!resp.ok || !data.ok) {
             throw new Error(data.error || `Lookup failed (${resp.status})`);
           }
 
-          // Populate live quote + option stats into Sections 1 & 2
           if (data.quote?.stockPrice > 0) {
             state.stockPrice = Number(data.quote.stockPrice.toFixed(2));
-            // Rescale default S/R levels around live stock price if they are far away
-            const s = state.stockPrice;
-            const minLvl = Math.min(...state.supports, ...state.resistances);
-            const maxLvl = Math.max(...state.supports, ...state.resistances);
-            if (s < minLvl * 0.6 || s > maxLvl * 1.4) {
-              state.supports = [Number((s * 0.95).toFixed(2)), Number((s * 0.90).toFixed(2)), Number((s * 0.84).toFixed(2))];
-              state.resistances = [Number((s * 1.06).toFixed(2)), Number((s * 1.13).toFixed(2)), Number((s * 1.20).toFixed(2))];
-            }
+            isLivePriceVerified = true;
+            rescaleLevelsIfFar(state.stockPrice);
           }
           if (data.quote?.strikeStep > 0) {
             const validSteps = [0.5, 1, 2.5, 5, 10, 20];
@@ -2103,8 +2467,8 @@
           }
         } catch (err) {
           const summary = parsed.isOptionContract
-            ? `Parsed <strong>${parsed.occSymbol}</strong> (${parsed.mode === 'call' ? 'Buy Call' : 'Buy Put'}, Strike ${fmtUSD(parsed.strike)}, ${parsed.dte} DTE). Live API unavailable here — deploy the Vercel zip to enable live Stock Price, IV &amp; OI.`
-            : `Loaded ticker <strong>${parsed.ticker}</strong>. Deploy the Vercel zip to enable live Stock Price &amp; option chain lookup.`;
+            ? `Parsed <strong>${parsed.occSymbol}</strong> (${parsed.mode === 'call' ? 'Buy Call' : 'Buy Put'}, Strike ${fmtUSD(parsed.strike)}, ${parsed.dte} DTE). Use <strong>Quick-Paste Moomoo / Yahoo Quote</strong> or add a <strong>Live API Key</strong> above to fill live Stock Price, IV &amp; OI.`
+            : `Loaded ticker <strong>${parsed.ticker}</strong>. Use <strong>Quick-Paste</strong> or add a <strong>Live API Key</strong> above to load live stats.`;
           setLookupStatus('Parsed Locally', 'parsed', summary);
           showToast(`Parsed ${parsed.ticker} locally`);
         } finally {
@@ -2126,8 +2490,96 @@
         });
       });
 
+      // Quick-Paste Panel Handlers
+      els.btnToggleQuickPaste.addEventListener('click', () => {
+        els.quickPastePanel.classList.toggle('hidden');
+        els.apiConfigPanel.classList.add('hidden');
+      });
+
+      els.btnSampleMoomoo.addEventListener('click', () => {
+        els.quickPasteInput.value = 'NVDA 270319 120.00P\nUnderlying: 138.50  Bid: 10.40  Ask: 10.80  IV: 51.2%  Open Interest: 1,640';
+      });
+
+      els.btnSampleYahoo.addEventListener('click', () => {
+        els.quickPasteInput.value = 'NVDA270319P00120000\t2026-12-17\t120.00\t10.60\t10.40\t10.80\t-0.25\t-2.30%\t312\t1,640\t51.20%';
+      });
+
+      els.btnParseQuotePaste.addEventListener('click', () => {
+        const raw = els.quickPasteInput.value;
+        const parsedQuote = parseBrokerQuoteText(raw);
+        if (!parsedQuote || Object.keys(parsedQuote).length === 0) {
+          showToast('No recognizable quote fields found', true);
+          return;
+        }
+
+        const filled = [];
+        if (parsedQuote.parsedSymbol) {
+          applyParsedSymbolToState(parsedQuote.parsedSymbol);
+          els.symbolLookupInput.value = parsedQuote.parsedSymbol.occSymbol || parsedQuote.parsedSymbol.ticker;
+          filled.push(`${parsedQuote.parsedSymbol.ticker} ${parsedQuote.parsedSymbol.mode === 'call' ? 'Call' : 'Put'} $${parsedQuote.parsedSymbol.strike}`);
+        } else if (parsedQuote.strike > 0) {
+          state.strikeOverride = parsedQuote.strike;
+          filled.push(`Strike ${fmtUSD(parsedQuote.strike)}`);
+        }
+        if (parsedQuote.stockPrice > 0) {
+          state.stockPrice = parsedQuote.stockPrice;
+          isLivePriceVerified = true;
+          rescaleLevelsIfFar(state.stockPrice);
+          filled.push(`Spot ${fmtUSD(parsedQuote.stockPrice)}`);
+        }
+        if (parsedQuote.optionPrice > 0) {
+          state.manualOptEntry = parsedQuote.optionPrice;
+          filled.push(`Opt ${fmtUSD(parsedQuote.optionPrice)}`);
+        }
+        if (parsedQuote.iv > 0) {
+          state.iv = Number(parsedQuote.iv.toFixed(1));
+          filled.push(`IV ${state.iv}%`);
+        }
+        if (parsedQuote.oi != null && parsedQuote.oi >= 0) {
+          state.oi = parsedQuote.oi;
+          filled.push(`OI ${state.oi.toLocaleString('en-US')}`);
+        }
+        if (parsedQuote.dte > 0) {
+          state.dte = parsedQuote.dte;
+          filled.push(`${state.dte} DTE`);
+        }
+
+        syncInputsFromState();
+        calculateAndRender();
+        setLookupStatus('Quote Parsed', 'live', `Filled from pasted quote: <strong>${filled.join(' • ')}</strong>`);
+        els.quickPastePanel.classList.add('hidden');
+        showToast('Quote parsed into Sections 1 & 2');
+      });
+
+      // API Key Settings Handlers
+      els.btnToggleApiConfig.addEventListener('click', () => {
+        els.apiConfigPanel.classList.toggle('hidden');
+        els.quickPastePanel.classList.add('hidden');
+      });
+
+      els.btnSaveApiConfig.addEventListener('click', () => {
+        saveApiConfig();
+        els.apiConfigPanel.classList.add('hidden');
+        showToast('Saved live API settings');
+      });
+
+      els.btnClearApiKey.addEventListener('click', () => {
+        els.apiProviderSelect.value = 'auto';
+        els.apiKeyInput.value = '';
+        saveApiConfig();
+        showToast('Cleared saved API key');
+      });
+
+      els.btnCornerRefresh.addEventListener('click', () => {
+        if (!els.symbolLookupInput.value.trim() && state.ticker) {
+          els.symbolLookupInput.value = state.ticker;
+        }
+        runSymbolLookup();
+      });
+
       // Init
       loadSavedSetups();
+      loadApiConfig();
       els.presetSelect.value = 'sample_nvda_call';
       syncInputsFromState();
       calculateAndRender();
