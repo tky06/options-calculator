@@ -1398,7 +1398,14 @@
 
         // Entry Black-Scholes & Greeks
         const bsEntry = blackScholes(entryStock, activeStrike, dte, RISK_FREE_RATE, iv, state.mode);
-        const entryOptPrice = manualEntry > 0 ? manualEntry : bsEntry.price;
+        // When a live/manual Broker Option Price is present, anchor it to current spot (stockNow)
+        // so switching ENTRY STOCK PRICE dynamically shifts Option Entry via Black-Scholes!
+        const isEntryAtSpot = Math.abs(entryStock - stockNow) < 0.005;
+        const entryOptPrice = manualEntry > 0
+          ? (isEntryAtSpot
+              ? manualEntry
+              : projectOptionPrice(entryStock, stockNow, activeStrike, dte, 0, iv, 0, state.mode, manualEntry))
+          : bsEntry.price;
 
         els.greekDelta.textContent = bsEntry.delta.toFixed(2);
         els.greekGamma.textContent = bsEntry.gamma.toFixed(4);
@@ -1409,8 +1416,8 @@
         const optPriceTP50 = entryOptPrice * 1.5;
         const optPriceSL40 = Math.max(0.01, entryOptPrice * 0.6);
 
-        const eqStockTP50 = findEquivalentStockPrice(optPriceTP50, entryStock, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
-        const eqStockSL40 = findEquivalentStockPrice(optPriceSL40, entryStock, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
+        const eqStockTP50 = findEquivalentStockPrice(optPriceTP50, stockNow, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
+        const eqStockSL40 = findEquivalentStockPrice(optPriceSL40, stockNow, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
         const breakevenExp = isCall ? activeStrike + entryOptPrice : Math.max(0, activeStrike - entryOptPrice);
 
         els.eqBreakeven.textContent = fmtUSD(breakevenExp);
@@ -1452,7 +1459,7 @@
           tpLabelSource = 'Rule +50%';
         } else {
           tpStockPrice = resolveLevelPrice(state.tpKey, eqStockTP50);
-          tpOptPrice = projectOptionPrice(tpStockPrice, entryStock, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
+          tpOptPrice = projectOptionPrice(tpStockPrice, stockNow, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
           tpLabelSource = state.tpKey;
         }
 
@@ -1464,7 +1471,7 @@
           slLabelSource = 'Rule -40%';
         } else {
           slStockPrice = resolveLevelPrice(state.slKey, eqStockSL40);
-          slOptPrice = projectOptionPrice(slStockPrice, entryStock, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
+          slOptPrice = projectOptionPrice(slStockPrice, stockNow, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
           slLabelSource = state.slKey;
         }
 
@@ -1505,7 +1512,9 @@
 
         // Update Result Board KPIs
         els.kpiEntryOpt.textContent = fmtUSD(entryOptPrice);
-        els.kpiEntrySub.textContent = `Strike ${fmtUSD(activeStrike, 0)} • ${fmtUSD(costPerContract, 0)}/ctr`;
+        els.kpiEntrySub.textContent = (!isEntryAtSpot && manualEntry > 0)
+          ? `Est. @ ${fmtUSD(entryStock)} (from live ${fmtUSD(manualEntry)})`
+          : `Strike ${fmtUSD(activeStrike, 0)} • ${fmtUSD(costPerContract, 0)}/ctr`;
 
         els.kpiCutLossOpt.textContent = fmtUSD(slOptPrice);
         els.kpiCutLossSub.textContent = `${slLabelSource} • Stock ${fmtUSD(slStockPrice)} (${fmtPct(optLossPct)})`;
@@ -1644,7 +1653,7 @@
           const isEntryRow = lvl.kind === 'entry';
           const optP = isEntryRow
             ? entryOptPrice
-            : projectOptionPrice(lvl.stock, entryStock, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
+            : projectOptionPrice(lvl.stock, stockNow, activeStrike, dte, holdDays, iv, ivShift, state.mode, manualEntry);
           const pctChg = entryOptPrice > 0 ? ((optP - entryOptPrice) / entryOptPrice) * 100 : 0;
           const totalPnl = (optP - entryOptPrice) * 100 * Math.max(1, contracts);
 
@@ -1681,6 +1690,7 @@
         // CHART: PAYOFF & THETA CURVE
         // ============================
         renderPayoffChart({
+          stockNow,
           entryStock,
           activeStrike,
           dte,
@@ -1696,7 +1706,7 @@
       }
 
       function renderPayoffChart(params) {
-        const { entryStock, activeStrike, dte, holdDays, iv, ivShift, mode, manualEntry, entryOptPrice, contracts, allLevels } = params;
+        const { stockNow, entryStock, activeStrike, dte, holdDays, iv, ivShift, mode, manualEntry, entryOptPrice, contracts, allLevels } = params;
         const levelPrices = allLevels.map(l => l.stock);
         const minLevel = Math.min(...levelPrices, entryStock * 0.82);
         const maxLevel = Math.max(...levelPrices, entryStock * 1.18);
@@ -1718,9 +1728,9 @@
           const s = minX + i * dx;
           labels.push('$' + s.toFixed(0));
 
-          const pToday = projectOptionPrice(s, entryStock, activeStrike, dte, 0, iv, 0, mode, manualEntry);
-          const pHold = projectOptionPrice(s, entryStock, activeStrike, dte, holdDays, iv, ivShift, mode, manualEntry);
-          const pStop = projectOptionPrice(s, entryStock, activeStrike, dte, timeStopHold, iv, ivShift, mode, manualEntry);
+          const pToday = projectOptionPrice(s, stockNow, activeStrike, dte, 0, iv, 0, mode, manualEntry);
+          const pHold = projectOptionPrice(s, stockNow, activeStrike, dte, holdDays, iv, ivShift, mode, manualEntry);
+          const pStop = projectOptionPrice(s, stockNow, activeStrike, dte, timeStopHold, iv, ivShift, mode, manualEntry);
 
           dataToday.push(Number(((pToday - entryOptPrice) * 100 * contracts).toFixed(0)));
           dataHold.push(Number(((pHold - entryOptPrice) * 100 * contracts).toFixed(0)));
