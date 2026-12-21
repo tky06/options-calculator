@@ -666,6 +666,107 @@
           </div>
         </div>
 
+        <!-- TWO-TAB QUICK CONVERTER: OPTION <-> STOCK PRICE -->
+        <div class="kpi-tile rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Quick Price Converter</span>
+              <span id="convContextLabel" class="ml-1.5 text-[10px] text-slate-400 tabular-nums">Using live IV / &Delta; / &Gamma; / &Theta;</span>
+            </div>
+            <div class="flex items-center gap-1 rounded-lg bg-obsidian/80 p-0.5 border border-slate-800">
+              <button id="btnConvTimingToday" type="button" class="rounded-md px-2 py-0.5 text-[10px] font-semibold text-slate-300 transition">
+                Today (0d)
+              </button>
+              <button id="btnConvTimingHold" type="button" class="rounded-md bg-amberbtn px-2 py-0.5 text-[10px] font-bold text-obsidian transition">
+                After Hold
+              </button>
+            </div>
+          </div>
+
+          <!-- Two Small Tabs -->
+          <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-obsidian/70 p-1 border border-slate-800">
+            <button id="btnTabOptToStock" type="button" class="pill-btn active-amber rounded-lg py-1.5 text-xs text-center">
+              Option &rarr; Stock
+            </button>
+            <button id="btnTabStockToOpt" type="button" class="pill-btn rounded-lg py-1.5 text-xs text-center">
+              Stock &rarr; Option
+            </button>
+          </div>
+
+          <!-- Tab 1: Option Price -> Equivalent Stock Price -->
+          <div id="convPanelOptToStock" class="space-y-2.5">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 items-end">
+              <div>
+                <label for="convOptPriceInput" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                  Target Option Price ($)
+                </label>
+                <input id="convOptPriceInput" type="number" min="0.01" step="0.1" placeholder="e.g. 15.00"
+                  class="dark-input tabular-nums w-full rounded-xl px-3 py-2 text-sm font-bold text-white" />
+              </div>
+              <div class="rounded-xl border border-emerald-500/25 bg-obsidian/80 px-3 py-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Equivalent Stock Price</div>
+                <div id="convOutStockPrice" class="text-lg font-extrabold text-white tabular-nums leading-tight mt-0.5">$0.00</div>
+                <div id="convOutStockMeta" class="text-[10px] text-slate-400 tabular-nums">0.0% from spot</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] text-slate-400 mr-0.5">Quick:</span>
+              <button type="button" data-conv-opt-mult="0.6" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-rose-300 hover:border-rose-400/50 transition">&minus;40%</button>
+              <button type="button" data-conv-opt-mult="1" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-slate-200 hover:border-slate-500 transition">Entry</button>
+              <button type="button" data-conv-opt-mult="1.25" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 hover:border-emerald-400/50 transition">+25%</button>
+              <button type="button" data-conv-opt-mult="1.5" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 hover:border-emerald-400/50 transition">+50%</button>
+              <span id="convOptPnlChip" class="ml-auto text-[11px] font-bold tabular-nums text-slate-300">$0 / ctr</span>
+            </div>
+          </div>
+
+          <!-- Tab 2: Stock Price -> Equivalent Option Price -->
+          <div id="convPanelStockToOpt" class="hidden space-y-2.5">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 items-end">
+              <div>
+                <label for="convStockPriceInput" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                  Target Stock Price ($)
+                </label>
+                <input id="convStockPriceInput" type="number" min="0.5" step="0.5" placeholder="e.g. 135.00"
+                  class="dark-input tabular-nums w-full rounded-xl px-3 py-2 text-sm font-bold text-white" />
+              </div>
+              <div class="rounded-xl border border-amber-500/25 bg-obsidian/80 px-3 py-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-300">Equivalent Option Price</div>
+                <div id="convOutOptPrice" class="text-lg font-extrabold text-white tabular-nums leading-tight mt-0.5">$0.00</div>
+                <div id="convOutOptMeta" class="text-[10px] text-slate-400 tabular-nums">0.0% vs entry</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] text-slate-400 mr-0.5">Quick:</span>
+              <button type="button" data-conv-stock-mult="0.9" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-rose-300 hover:border-rose-400/50 transition">&minus;10%</button>
+              <button type="button" data-conv-stock-mult="0.95" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-rose-300 hover:border-rose-400/50 transition">&minus;5%</button>
+              <button type="button" data-conv-stock-mult="1" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-slate-200 hover:border-slate-500 transition">Spot</button>
+              <button type="button" data-conv-stock-mult="1.05" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 hover:border-emerald-400/50 transition">+5%</button>
+              <button type="button" data-conv-stock-mult="1.1" class="rounded-md border border-slate-700 bg-obsidian/70 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 hover:border-emerald-400/50 transition">+10%</button>
+              <span id="convStockPnlChip" class="ml-auto text-[11px] font-bold tabular-nums text-slate-300">$0 / ctr</span>
+            </div>
+          </div>
+
+          <!-- Target Greeks Micro-Strip -->
+          <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-800/80 text-center tabular-nums">
+            <div class="rounded-lg bg-obsidian/60 px-1.5 py-1">
+              <div class="text-[9px] uppercase text-slate-400">Target &Delta;</div>
+              <div id="convGreekDelta" class="text-[11px] font-bold text-slate-200">0.00</div>
+            </div>
+            <div class="rounded-lg bg-obsidian/60 px-1.5 py-1">
+              <div class="text-[9px] uppercase text-slate-400">Target &Gamma;</div>
+              <div id="convGreekGamma" class="text-[11px] font-bold text-slate-200">0.0000</div>
+            </div>
+            <div class="rounded-lg bg-obsidian/60 px-1.5 py-1">
+              <div class="text-[9px] uppercase text-slate-400">Target &Theta;/d</div>
+              <div id="convGreekTheta" class="text-[11px] font-bold text-rose-300">$0.00</div>
+            </div>
+            <div class="rounded-lg bg-obsidian/60 px-1.5 py-1">
+              <div class="text-[9px] uppercase text-slate-400">Target &nu;/1%</div>
+              <div id="convGreekVega" class="text-[11px] font-bold text-sky-300">$0.00</div>
+            </div>
+          </div>
+        </div>
+
         <!-- ACTION PLAYBOOK (Worth-It Verdict) -->
         <div id="playbookCard" class="rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-tile to-tile p-4 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
@@ -818,6 +919,9 @@
       const API_CONFIG_KEY = 'options_buy_call_put_api_cfg_v1';
       let apiConfig = { provider: 'auto', apiKey: '' };
       let isLivePriceVerified = false;
+      let convTab = 'opt2stock';
+      let convUseHoldDays = true;
+      let lastCalcCtx = null;
 
       // Built-in sample presets for instant exploration
       const SAMPLE_PRESETS = {
@@ -1000,6 +1104,25 @@
         mustExitDateDisplay: document.getElementById('mustExitDateDisplay'),
         mustExitCountdown: document.getElementById('mustExitCountdown'),
         contractExpiryDateDisplay: document.getElementById('contractExpiryDateDisplay'),
+        convContextLabel: document.getElementById('convContextLabel'),
+        btnConvTimingToday: document.getElementById('btnConvTimingToday'),
+        btnConvTimingHold: document.getElementById('btnConvTimingHold'),
+        btnTabOptToStock: document.getElementById('btnTabOptToStock'),
+        btnTabStockToOpt: document.getElementById('btnTabStockToOpt'),
+        convPanelOptToStock: document.getElementById('convPanelOptToStock'),
+        convPanelStockToOpt: document.getElementById('convPanelStockToOpt'),
+        convOptPriceInput: document.getElementById('convOptPriceInput'),
+        convOutStockPrice: document.getElementById('convOutStockPrice'),
+        convOutStockMeta: document.getElementById('convOutStockMeta'),
+        convOptPnlChip: document.getElementById('convOptPnlChip'),
+        convStockPriceInput: document.getElementById('convStockPriceInput'),
+        convOutOptPrice: document.getElementById('convOutOptPrice'),
+        convOutOptMeta: document.getElementById('convOutOptMeta'),
+        convStockPnlChip: document.getElementById('convStockPnlChip'),
+        convGreekDelta: document.getElementById('convGreekDelta'),
+        convGreekGamma: document.getElementById('convGreekGamma'),
+        convGreekTheta: document.getElementById('convGreekTheta'),
+        convGreekVega: document.getElementById('convGreekVega'),
         eqBreakeven: document.getElementById('eqBreakeven'),
         eqStockSL40: document.getElementById('eqStockSL40'),
         eqStockTP50: document.getElementById('eqStockTP50'),
@@ -1689,6 +1812,22 @@
         // ============================
         // CHART: PAYOFF & THETA CURVE
         // ============================
+        // Update 2-Tab Quick Price Converter with live anchored context
+        lastCalcCtx = {
+          stockNow,
+          entryStock,
+          activeStrike,
+          dte,
+          holdDays,
+          iv,
+          ivShift,
+          mode: state.mode,
+          manualEntry,
+          entryOptPrice,
+          contracts: Math.max(1, contracts)
+        };
+        updateConverter();
+
         renderPayoffChart({
           stockNow,
           entryStock,
@@ -2633,6 +2772,105 @@
           els.symbolLookupInput.value = state.ticker;
         }
         runSymbolLookup();
+      });
+
+      // ============================
+      // TWO-TAB QUICK PRICE CONVERTER
+      // ============================
+      function updateConverter() {
+        if (!lastCalcCtx) return;
+        const { stockNow, activeStrike, dte, holdDays, iv, ivShift, mode, manualEntry, entryOptPrice } = lastCalcCtx;
+        const effHold = convUseHoldDays ? holdDays : 0;
+        const effIvShift = convUseHoldDays ? ivShift : 0;
+        const exitDte = Math.max(0, dte - effHold);
+        const exitIv = Math.max(5, iv + effIvShift);
+
+        els.btnConvTimingHold.textContent = `After Hold (${holdDays}d)`;
+        els.convContextLabel.textContent = `DTE ${exitDte}d • IV ${exitIv.toFixed(0)}%`;
+
+        let targetStockForGreeks = stockNow;
+
+        if (convTab === 'opt2stock') {
+          let targetOpt = parseFloat(els.convOptPriceInput.value);
+          if (!Number.isFinite(targetOpt) || targetOpt <= 0) {
+            targetOpt = Number((entryOptPrice * 1.25).toFixed(2));
+            els.convOptPriceInput.placeholder = targetOpt.toFixed(2);
+          }
+          const eqStock = findEquivalentStockPrice(targetOpt, stockNow, activeStrike, dte, effHold, iv, effIvShift, mode, manualEntry);
+          const stockPct = stockNow > 0 ? ((eqStock - stockNow) / stockNow) * 100 : 0;
+          const pnlPerCtr = (targetOpt - entryOptPrice) * 100;
+          const optPct = entryOptPrice > 0 ? ((targetOpt - entryOptPrice) / entryOptPrice) * 100 : 0;
+
+          els.convOutStockPrice.textContent = fmtUSD(eqStock);
+          els.convOutStockMeta.textContent = `${stockPct >= 0 ? '+' : ''}${stockPct.toFixed(1)}% from spot (${fmtUSD(stockNow)})`;
+          els.convOptPnlChip.textContent = `${pnlPerCtr >= 0 ? '+' : ''}${fmtUSD(pnlPerCtr, 0)} (${fmtPct(optPct, true)}) / ctr`;
+          els.convOptPnlChip.className = 'ml-auto text-[11px] font-bold tabular-nums ' + (pnlPerCtr >= 0 ? 'text-emerald-400' : 'text-rose-400');
+          targetStockForGreeks = eqStock;
+        } else {
+          let targetStock = parseFloat(els.convStockPriceInput.value);
+          if (!Number.isFinite(targetStock) || targetStock <= 0) {
+            targetStock = Number(stockNow.toFixed(2));
+            els.convStockPriceInput.placeholder = targetStock.toFixed(2);
+          }
+          const eqOpt = projectOptionPrice(targetStock, stockNow, activeStrike, dte, effHold, iv, effIvShift, mode, manualEntry);
+          const pnlPerCtr = (eqOpt - entryOptPrice) * 100;
+          const optPct = entryOptPrice > 0 ? ((eqOpt - entryOptPrice) / entryOptPrice) * 100 : 0;
+          const stockPct = stockNow > 0 ? ((targetStock - stockNow) / stockNow) * 100 : 0;
+
+          els.convOutOptPrice.textContent = fmtUSD(eqOpt);
+          els.convOutOptMeta.textContent = `${optPct >= 0 ? '+' : ''}${optPct.toFixed(1)}% vs entry (${fmtUSD(entryOptPrice)}) • ${stockPct >= 0 ? '+' : ''}${stockPct.toFixed(1)}% spot`;
+          els.convStockPnlChip.textContent = `${pnlPerCtr >= 0 ? '+' : ''}${fmtUSD(pnlPerCtr, 0)} / ctr`;
+          els.convStockPnlChip.className = 'ml-auto text-[11px] font-bold tabular-nums ' + (pnlPerCtr >= 0 ? 'text-emerald-400' : 'text-rose-400');
+          targetStockForGreeks = targetStock;
+        }
+
+        const targetBS = blackScholes(targetStockForGreeks, activeStrike, exitDte, RISK_FREE_RATE, exitIv, mode);
+        els.convGreekDelta.textContent = targetBS.delta.toFixed(2);
+        els.convGreekGamma.textContent = targetBS.gamma.toFixed(4);
+        els.convGreekTheta.textContent = fmtUSD(targetBS.theta, 3);
+        els.convGreekVega.textContent = fmtUSD(targetBS.vega, 2);
+      }
+
+      function setConverterTab(tab) {
+        convTab = tab;
+        const isOptToStock = tab === 'opt2stock';
+        els.btnTabOptToStock.className = 'pill-btn rounded-lg py-1.5 text-xs text-center ' + (isOptToStock ? 'active-amber' : '');
+        els.btnTabStockToOpt.className = 'pill-btn rounded-lg py-1.5 text-xs text-center ' + (!isOptToStock ? 'active-amber' : '');
+        els.convPanelOptToStock.classList.toggle('hidden', !isOptToStock);
+        els.convPanelStockToOpt.classList.toggle('hidden', isOptToStock);
+        updateConverter();
+      }
+
+      function setConverterTiming(useHold) {
+        convUseHoldDays = useHold;
+        els.btnConvTimingToday.className = 'rounded-md px-2 py-0.5 text-[10px] transition ' + (!useHold ? 'bg-amberbtn font-bold text-obsidian' : 'font-semibold text-slate-300');
+        els.btnConvTimingHold.className = 'rounded-md px-2 py-0.5 text-[10px] transition ' + (useHold ? 'bg-amberbtn font-bold text-obsidian' : 'font-semibold text-slate-300');
+        updateConverter();
+      }
+
+      els.btnTabOptToStock.addEventListener('click', () => setConverterTab('opt2stock'));
+      els.btnTabStockToOpt.addEventListener('click', () => setConverterTab('stock2opt'));
+      els.btnConvTimingToday.addEventListener('click', () => setConverterTiming(false));
+      els.btnConvTimingHold.addEventListener('click', () => setConverterTiming(true));
+      els.convOptPriceInput.addEventListener('input', updateConverter);
+      els.convStockPriceInput.addEventListener('input', updateConverter);
+
+      document.querySelectorAll('button[data-conv-opt-mult]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!lastCalcCtx) return;
+          const mult = parseFloat(btn.dataset.convOptMult);
+          els.convOptPriceInput.value = (lastCalcCtx.entryOptPrice * mult).toFixed(2);
+          updateConverter();
+        });
+      });
+
+      document.querySelectorAll('button[data-conv-stock-mult]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!lastCalcCtx) return;
+          const mult = parseFloat(btn.dataset.convStockMult);
+          els.convStockPriceInput.value = (lastCalcCtx.stockNow * mult).toFixed(2);
+          updateConverter();
+        });
       });
 
       // Init
